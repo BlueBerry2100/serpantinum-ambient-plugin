@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "api": 1,
+  "id": "blueberry.ambient",
+  "version": "2.1.1",
+  "permissions": [
+    "exec"
+  ],
+  "name": "Ambient",
+  "authors": [
+    "BlueBerry2100"
+  ],
+  "serpantinum": ">=2.8.0",
+  "description": "@summary",
+  "icon": "󰞍",
+  "main": "Main.qml",
+  "contributes": {
+    "windows": [
+      {
+        "id": "mixer",
+        "file": "Mixer.qml"
+      }
+    ],
+    "barModules": [
+      {
+        "id": "mix",
+        "name": "@mixer",
+        "icon": "󰞍",
+        "face": "Bar.qml"
+      }
+    ],
+    "widgets": [
+      {
+        "id": "mix",
+        "name": "Ambient",
+        "icon": "󰞍",
+        "file": "Desktop.qml",
+        "defaultWidth": 340,
+        "defaultHeight": 252
+      }
+    ]
+  },
+  "i18n": "i18n",
+  "license": "AGPL-3.0-or-later",
+  "tags": [
+    "ambient",
+    "audio",
+    "noise",
+    "mixer",
+    "mpris",
+    "widget"
+  ]
+}

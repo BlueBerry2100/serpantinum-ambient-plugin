@@ -1,0 +1,63 @@
+# Ambient for Serpantinum
+
+Mix white, pink and brown noise with local recordings. Save the balance as a preset, then switch mixes from your desktop or pause them with your media keys.
+
+[Русская инструкция](README.ru.md)
+
+![Ambient mixer and desktop widget showing the Nightfall preset](preview.png)
+
+The three synthesized noise loops are included. Campfire, Forest and Ocean in the preview are examples of local files. The presets and wallpaper are for the screenshot only.
+
+## Requirements
+
+- Serpantinum 2.8.0 or later with plugin API 1 and a Wayland session
+- Python 3 with NumPy and PyGObject providing Gio and GLib
+- A session D-Bus and a PulseAudio-compatible server such as PipeWire with pipewire-pulse
+- The pacat and pactl utilities, and FFmpeg
+- Optional libsndfile with Opus support for lower memory use, playerctl for media commands and a file manager for the folder button
+
+On Arch Linux the relevant packages are `python`, `python-numpy`, `python-gobject`, `libpulse`, `ffmpeg` and optionally `libsndfile` and `playerctl`. Ambient does not install dependencies.
+
+## Install from a local checkout
+
+Run these commands from the repository root. Leave the folder in place while it is linked. Allow the **Run commands** permission after reviewing the code. Enable Ambient under Settings → Plugins.
+
+```sh
+serpantinum plugin validate .
+serpantinum plugin link .
+serpantinum plugin enable blueberry.ambient
+```
+
+Add **Ambient** in the bar settings and in the desktop widget editor. Click the wave icon to open the mixer. Middle-click toggles playback and scrolling over the icon adjusts master volume. Esc closes the mixer without stopping playback.
+
+## Mix and save
+
+1. Select a landscape to start its sound. Click it again to remove the channel. Drag the sliders to set the balance.
+2. Use **Sound folder** to add files directly to the library. MP3, WAV, FLAC, OGG, Opus, AAC and M4A are supported when the decoder is available. The list refreshes automatically.
+3. Enter a name and press **Save**. Reusing the name updates that preset. Keep filenames stable so presets can find their channels.
+4. The widget shows selected sounds even while paused. Use the arrows or click the preset name for a list. An asterisk marks unsaved changes.
+
+All files loop. Use recordings with matching ends for smooth transitions. No automatic crossfade is applied to imported files.
+
+## Optional shortcuts
+
+Bind these commands in your compositor. The plugin does not change your keybindings.
+
+| Action | Command |
+| --- | --- |
+| Open or close the mixer | `serpantinum plugin window blueberry.ambient mixer toggle` |
+| Play or pause Ambient | `serpantinum plugin ipc blueberry.ambient toggle` |
+| Check the current state | `serpantinum plugin ipc blueberry.ambient status` |
+| Stop and release decoders after first playback | `playerctl -p ambient stop` |
+
+After first playback, the player is available over MPRIS as Ambient. All channels share a single output. When available, the Serpantinum EQ sink is selected on playback. Pause and resume to reselect the sink.
+
+## Permissions and privacy
+
+The only declared permission is **exec**. Quickshell starts the bundled Python player when playback is requested. The player runs pactl to list sinks, pacat to send PCM audio and FFmpeg for files outside the native decoder path. It reads local file URLs only. No account, telemetry, network download, system service or shell configuration changes are required.
+
+The default library directory is `~/.local/share/serpantinum/plugin-data/blueberry.ambient/`. The plugin stores mix settings and presets through the Serpantinum settings API. Local MPRIS clients can see the selected sound names, which may include filenames. Disable Ambient to end the player. To disconnect a local checkout, run `serpantinum plugin unlink blueberry.ambient`. Avoid purging plugin data if you want to keep your library.
+
+## Verification and license
+
+Run `python3 -B tests/check.py` from the repository root to verify the translation catalogs and included loops without playing audio. The project is distributed under [AGPL-3.0-or-later](LICENSE). The bundled noise files were generated with the FFmpeg anoisesrc filter. No third-party field recordings are distributed.
