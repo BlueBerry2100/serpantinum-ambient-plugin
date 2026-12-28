@@ -40,5 +40,10 @@
   "cafe": "Café",
   "voices": "Conversation",
   "direction": "ltr",
-  "summary": "Mix local sounds and three noise colors, save presets and control playback from a desktop widget or media keys."
+  "summary": "Mix local sounds and three noise colors, save presets and control playback from a desktop widget or media keys.",
+  "shortcut": "Mixer shortcut",
+  "keyTaken": "Shortcut in use",
+  "keyInvalid": "Invalid shortcut",
+  "keyError": "Check the shortcut file and reopen",
+  "keyPermission": "Allow exec and compositor"
 }

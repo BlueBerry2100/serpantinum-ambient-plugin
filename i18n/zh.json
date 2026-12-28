@@ -40,5 +40,10 @@
   "cafe": "咖啡馆",
   "voices": "交谈",
   "direction": "ltr",
-  "summary": "环境音 · 混音器 · 预设"
+  "summary": "环境音 · 混音器 · 预设",
+  "shortcut": "混音器快捷键",
+  "keyTaken": "快捷键已占用",
+  "keyInvalid": "无效的快捷键",
+  "keyError": "请检查快捷键文件并重新打开",
+  "keyPermission": "请允许 exec 和 compositor"
 }

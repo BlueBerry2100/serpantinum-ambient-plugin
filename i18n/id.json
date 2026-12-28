@@ -40,5 +40,10 @@
   "cafe": "Kafe",
   "voices": "Percakapan",
   "direction": "ltr",
-  "summary": "Suara sekitar · Pengaduk · Preset"
+  "summary": "Suara sekitar · Pengaduk · Preset",
+  "shortcut": "Pintasan mixer",
+  "keyTaken": "Sudah digunakan",
+  "keyInvalid": "Pintasan tidak valid",
+  "keyError": "Periksa pintasan lalu buka kembali",
+  "keyPermission": "Izinkan exec dan compositor"
 }

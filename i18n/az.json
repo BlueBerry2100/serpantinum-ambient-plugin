@@ -40,5 +40,10 @@
   "cafe": "Kafe",
   "voices": "Söhbətlər",
   "direction": "ltr",
-  "summary": "Fon səsləri · Mikser · Ön ayarlar"
+  "summary": "Fon səsləri · Mikser · Ön ayarlar",
+  "shortcut": "Mikser qısayolu",
+  "keyTaken": "Artıq istifadə olunur",
+  "keyInvalid": "Yanlış qısayol",
+  "keyError": "Qısayolları yoxlayıb yenidən açın",
+  "keyPermission": "exec və compositor icazələrini verin"
 }

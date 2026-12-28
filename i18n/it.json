@@ -40,5 +40,10 @@
   "cafe": "Caffè",
   "voices": "Conversazioni",
   "direction": "ltr",
-  "summary": "Suoni ambientali · Mixer · Preset"
+  "summary": "Suoni ambientali · Mixer · Preset",
+  "shortcut": "Scorciatoia mixer",
+  "keyTaken": "Già in uso",
+  "keyInvalid": "Scorciatoia non valida",
+  "keyError": "Controlla le scorciatoie e riapri",
+  "keyPermission": "Consenti exec e compositor"
 }

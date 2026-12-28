@@ -14,6 +14,7 @@ PluginCard {
     function tr(key) { return context.t(key) }
     LayoutMirroring.enabled: tr("direction") === "rtl"
     LayoutMirroring.childrenInherit: true
+    property bool editShortcut: false
     property bool picking: false
     readonly property bool hasPresets: app.presets.length > 0
     onHasPresetsChanged: if (!hasPresets) picking = false
@@ -224,10 +225,57 @@ PluginCard {
         RowLayout {
             visible: !panel.compact
             PluginText { text: panel.tr("sounds")+" · " + grid.count; font.bold: true; Layout.fillWidth: true }
+            PluginIconButton {
+                icon: ""
+                onClicked: {
+                    panel.editShortcut = !panel.editShortcut
+                    if (panel.editShortcut) panel.app.shortcut.run("read")
+                }
+            }
             PluginButton {
                 text: panel.tr("folder")
                 icon: "󰉋"
                 onClicked: panel.context.openUrl(String(panel.app.library))
+            }
+        }
+        ColumnLayout {
+            visible: !panel.compact && panel.editShortcut
+            Layout.fillWidth: true
+            spacing: panel.s(4)
+            readonly property var manager: panel.app.shortcut
+            id: editor
+            PluginText {
+                Layout.fillWidth: true
+                wrapMode: Text.Wrap
+                font.pixelSize: panel.s(12)
+                color: panel.t.mauve
+                text: panel.tr("shortcut") + "  ·  " + (editor.manager.keys || "—")
+                    + (!editor.manager.available ? " · " + panel.tr("keyPermission")
+                       : editor.manager.status ? " · " + panel.tr(editor.manager.status) : "")
+            }
+            RowLayout {
+                enabled: editor.manager.available && !editor.manager.busy
+                PluginInput {
+                    id: keyField
+                    Layout.fillWidth: true
+                    maximumLength: 60
+                    placeholderText: "Super + Shift + A"
+                    onAccepted: editor.manager.run("set", text)
+                    Connections {
+                        target: editor.manager
+                        function onRefreshed() { keyField.text = editor.manager.keys }
+                    }
+                }
+                PluginButton {
+                    text: panel.tr("save")
+                    enabled: keyField.text.trim() !== ""
+                    onClicked: editor.manager.run("set", keyField.text)
+                }
+                PluginIconButton {
+                    icon: "󰆴"
+                    enabled: editor.manager.keys !== ""
+                    onClicked: editor.manager.run("remove")
+                }
             }
         }
         ListView {

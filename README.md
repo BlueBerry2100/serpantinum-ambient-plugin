@@ -39,9 +39,13 @@ Add **Ambient** in the bar settings and in the desktop widget editor. Click the 
 
 All files loop. Use recordings with matching ends for smooth transitions. No automatic crossfade is applied to imported files.
 
-## Optional shortcuts
+## Keyboard shortcuts
 
-Bind these commands in your compositor. The plugin does not change your keybindings.
+On first enable with **exec** and **compositor**, Ambient tries Super + Shift + A once per compositor. It preserves any existing mixer shortcut and skips a detected conflict. It never binds playback. Use your normal media keys.
+
+Click the keyboard beside **Sound folder** to type a replacement such as Super + Alt + A, save it or remove it with the trash button. Alternatively search for Ambient in Keyboard Shortcuts. Both editors use the same file. Reopen the editor after external changes. Removing the binding is remembered on restart. Remove it before uninstalling Ambient.
+
+Shortcut editing requires Python 3.11+ and the standard writable Serpantinum split configuration for Hyprland (Lua or the legacy JSON loader), Niri, Sway, Mango or Umbriel. The parser is adapted from [Keyboard Shortcuts 2.2.2](https://github.com/BlueBerry2100/serpantinum-keybinds-plugin). Only the managed file is checked, plus active Hyprland bindings via hyprctl. Custom includes and layout-specific aliases may escape detection. A .ambient.bak copy is saved next to the file before changes. Hyprland, Sway and Mango reload through hyprctl, swaymsg or mmsg. Niri runs validation. If automatic setup is unavailable, the panel and widget still work. You can also bind these commands manually.
 
 | Action | Command |
 | --- | --- |
@@ -54,7 +58,7 @@ After first playback, the player is available over MPRIS as Ambient. All channel
 
 ## Permissions and privacy
 
-The only declared permission is **exec**. Quickshell starts the bundled Python player when playback is requested. The player runs pactl to list sinks, pacat to send PCM audio and FFmpeg for files outside the native decoder path. It reads local file URLs only. No account, telemetry, network download, system service or shell configuration changes are required.
+**compositor** identifies the session. **exec** runs the shortcut helper, compositor tools and player. Quickshell starts the bundled Python player when playback is requested. The player runs pactl to list sinks, pacat to send PCM audio and FFmpeg for files outside the native decoder path. It reads local file URLs only. No account, telemetry, network downloads or background service are required.
 
 The default library directory is `~/.local/share/serpantinum/plugin-data/blueberry.ambient/`. The plugin stores mix settings and presets through the Serpantinum settings API. Local MPRIS clients can see the selected sound names, which may include filenames. Disable Ambient to end the player. To disconnect a local checkout, run `serpantinum plugin unlink blueberry.ambient`. Avoid purging plugin data if you want to keep your library.
 

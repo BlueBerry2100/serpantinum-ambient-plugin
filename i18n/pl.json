@@ -40,5 +40,10 @@
   "cafe": "Kawiarnia",
   "voices": "Rozmowy",
   "direction": "ltr",
-  "summary": "Dźwięki otoczenia · Mikser · Zestawy"
+  "summary": "Dźwięki otoczenia · Mikser · Zestawy",
+  "shortcut": "Skrót miksera",
+  "keyTaken": "Skrót zajęty",
+  "keyInvalid": "Nieprawidłowy skrót",
+  "keyError": "Sprawdź skróty i otwórz ponownie",
+  "keyPermission": "Zezwól na exec i compositor"
 }

@@ -40,5 +40,10 @@
   "cafe": "Kafe",
   "voices": "Konuşmalar",
   "direction": "ltr",
-  "summary": "Ortam sesleri · Karıştırıcı · Ön ayarlar"
+  "summary": "Ortam sesleri · Karıştırıcı · Ön ayarlar",
+  "shortcut": "Mikser kısayolu",
+  "keyTaken": "Kısayol kullanımda",
+  "keyInvalid": "Geçersiz kısayol",
+  "keyError": "Kısayolları denetleyip yeniden açın",
+  "keyPermission": "exec ve compositor izinlerini verin"
 }

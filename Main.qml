@@ -6,6 +6,8 @@ import "Scenes.js" as Scenes
 
 PluginMain {
     id: app
+    readonly property alias shortcut: shortcutManager
+    ShortcutManager { id: shortcutManager; app: app }
     readonly property url library: plugin ? "file://" + plugin.dataDir + "/" : ""
     property bool playing: false
     property int master: 45

@@ -40,5 +40,10 @@
   "cafe": "Kafić",
   "voices": "Razgovori",
   "direction": "ltr",
-  "summary": "Pozadinski zvukovi · Mikser · Postavke"
+  "summary": "Pozadinski zvukovi · Mikser · Postavke",
+  "shortcut": "Prečac miksera",
+  "keyTaken": "Prečac se koristi",
+  "keyInvalid": "Neispravan prečac",
+  "keyError": "Provjerite prečace i ponovno otvorite",
+  "keyPermission": "Dopustite exec i compositor"
 }

@@ -40,5 +40,10 @@
   "cafe": "Quán cà phê",
   "voices": "Trò chuyện",
   "direction": "ltr",
-  "summary": "Âm thanh môi trường · Bộ trộn · Mẫu"
+  "summary": "Âm thanh môi trường · Bộ trộn · Mẫu",
+  "shortcut": "Phím tắt bộ trộn",
+  "keyTaken": "Đã sử dụng",
+  "keyInvalid": "Phím tắt không hợp lệ",
+  "keyError": "Kiểm tra phím tắt rồi mở lại",
+  "keyPermission": "Cho phép exec và compositor"
 }

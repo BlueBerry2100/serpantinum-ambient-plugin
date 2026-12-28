@@ -40,5 +40,10 @@
   "cafe": "カフェ",
   "voices": "話し声",
   "direction": "ltr",
-  "summary": "環境音 · ミキサー · プリセット"
+  "summary": "環境音 · ミキサー · プリセット",
+  "shortcut": "ミキサーのショートカット",
+  "keyTaken": "使用中です",
+  "keyInvalid": "無効なキーです",
+  "keyError": "設定ファイルを確認して再度開いてください",
+  "keyPermission": "exec と compositor を許可してください"
 }

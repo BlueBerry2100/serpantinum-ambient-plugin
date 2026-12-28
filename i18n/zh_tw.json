@@ -40,5 +40,10 @@
   "cafe": "咖啡館",
   "voices": "交談",
   "direction": "ltr",
-  "summary": "環境音 · 混音器 · 預設"
+  "summary": "環境音 · 混音器 · 預設",
+  "shortcut": "混音器快速鍵",
+  "keyTaken": "快速鍵已被使用",
+  "keyInvalid": "無效的快速鍵",
+  "keyError": "請檢查快速鍵檔案並重新開啟",
+  "keyPermission": "請允許 exec 和 compositor"
 }

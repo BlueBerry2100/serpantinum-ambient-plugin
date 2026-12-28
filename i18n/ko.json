@@ -40,5 +40,10 @@
   "cafe": "카페",
   "voices": "대화",
   "direction": "ltr",
-  "summary": "환경음 · 믹서 · 프리셋"
+  "summary": "환경음 · 믹서 · 프리셋",
+  "shortcut": "믹서 단축키",
+  "keyTaken": "사용 중인 단축키",
+  "keyInvalid": "잘못된 단축키",
+  "keyError": "단축키 파일을 확인하고 다시 여세요",
+  "keyPermission": "exec 및 compositor 허용"
 }

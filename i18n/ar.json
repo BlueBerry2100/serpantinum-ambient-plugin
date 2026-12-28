@@ -40,5 +40,10 @@
   "cafe": "مقهى",
   "voices": "محادثات",
   "direction": "rtl",
-  "summary": "أصوات محيطة · المزج · الإعدادات"
+  "summary": "أصوات محيطة · المزج · الإعدادات",
+  "shortcut": "اختصار المازج",
+  "keyTaken": "الاختصار مستخدم",
+  "keyInvalid": "اختصار غير صالح",
+  "keyError": "تحقق من ملف الاختصارات وأعد الفتح",
+  "keyPermission": "اسمح بـ exec و compositor"
 }

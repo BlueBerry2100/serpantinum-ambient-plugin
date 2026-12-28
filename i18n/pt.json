@@ -40,5 +40,10 @@
   "cafe": "Cafeteria",
   "voices": "Conversas",
   "direction": "ltr",
-  "summary": "Sons ambientes · Mixer · Predefinições"
+  "summary": "Sons ambientes · Mixer · Predefinições",
+  "shortcut": "Atalho do mixer",
+  "keyTaken": "Atalho em uso",
+  "keyInvalid": "Atalho inválido",
+  "keyError": "Confira os atalhos e reabra",
+  "keyPermission": "Permita exec e compositor"
 }

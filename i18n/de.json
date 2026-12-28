@@ -40,5 +40,10 @@
   "cafe": "Café",
   "voices": "Gespräche",
   "direction": "ltr",
-  "summary": "Hintergrundklänge · Mixer · Presets"
+  "summary": "Hintergrundklänge · Mixer · Presets",
+  "shortcut": "Mixer-Tastenkürzel",
+  "keyTaken": "Bereits belegt",
+  "keyInvalid": "Ungültiges Kürzel",
+  "keyError": "Tastendatei prüfen und erneut öffnen",
+  "keyPermission": "exec und compositor erlauben"
 }

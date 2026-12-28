@@ -40,5 +40,10 @@
   "cafe": "Café",
   "voices": "Conversations",
   "direction": "ltr",
-  "summary": "Sons d’ambiance · Mixeur · Préréglages"
+  "summary": "Sons d’ambiance · Mixeur · Préréglages",
+  "shortcut": "Raccourci du mixeur",
+  "keyTaken": "Déjà attribué",
+  "keyInvalid": "Raccourci invalide",
+  "keyError": "Vérifiez les raccourcis et rouvrez le panneau",
+  "keyPermission": "Autorisez exec et compositor"
 }
