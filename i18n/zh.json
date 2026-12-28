@@ -45,5 +45,6 @@
   "keyTaken": "快捷键已占用",
   "keyInvalid": "无效的快捷键",
   "keyError": "请检查快捷键文件并重新打开",
-  "keyPermission": "请允许 exec 和 compositor"
+  "keyPermission": "请允许 exec 和 compositor",
+  "missingPackage": "缺少 Python 包 {name}"
 }

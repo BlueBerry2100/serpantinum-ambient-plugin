@@ -45,5 +45,6 @@
   "keyTaken": "Sudah digunakan",
   "keyInvalid": "Pintasan tidak valid",
   "keyError": "Periksa pintasan lalu buka kembali",
-  "keyPermission": "Izinkan exec dan compositor"
+  "keyPermission": "Izinkan exec dan compositor",
+  "missingPackage": "Paket Python {name} belum terpasang"
 }

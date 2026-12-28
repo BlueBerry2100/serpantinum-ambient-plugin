@@ -45,5 +45,6 @@
   "keyTaken": "Atalho em uso",
   "keyInvalid": "Atalho inválido",
   "keyError": "Confira os atalhos e reabra",
-  "keyPermission": "Permita exec e compositor"
+  "keyPermission": "Permita exec e compositor",
+  "missingPackage": "Falta o pacote Python {name}"
 }

@@ -28,7 +28,7 @@ serpantinum plugin link .
 serpantinum plugin enable blueberry.ambient
 ```
 
-Add **Ambient** in the bar settings and in the desktop widget editor. Click the wave icon to open the mixer. Middle-click toggles playback and scrolling over the icon adjusts master volume. Esc closes the mixer without stopping playback.
+Add **Ambient** in the bar settings and in the desktop widget editor. Click the wave icon to open the mixer. Middle-click toggles playback and scrolling over the icon adjusts master volume. Click × or press Esc while the mixer has focus to close it without stopping playback.
 
 ## Mix and save
 
@@ -41,11 +41,11 @@ All files loop. Use recordings with matching ends for smooth transitions. No aut
 
 ## Keyboard shortcuts
 
-On first enable with **exec** and **compositor**, Ambient tries Super + Shift + A once per compositor. It preserves any existing mixer shortcut and skips a detected conflict. It never binds playback. Use your normal media keys.
+Ambient leaves shortcuts unchanged when enabled. To bind the mixer, click the keyboard beside **Sound folder**. If no shortcut exists, the editor suggests Super + Shift + A. Keep it or type another combination and click **Save**. Ambient checks for conflicts before saving. The trash button removes the binding. Playback uses the normal media keys.
 
-Click the keyboard beside **Sound folder** to type a replacement such as Super + Alt + A, save it or remove it with the trash button. Alternatively search for Ambient in Keyboard Shortcuts. Both editors use the same file. Reopen the editor after external changes. Removing the binding is remembered on restart. Remove it before uninstalling Ambient.
+You can also find Ambient in Keyboard Shortcuts. Both editors use the same file. Reopen the editor after external changes. Remove the binding before uninstalling Ambient.
 
-Shortcut editing requires Python 3.11+ and the standard writable Serpantinum split configuration for Hyprland (Lua or the legacy JSON loader), Niri, Sway, Mango or Umbriel. The parser is adapted from [Keyboard Shortcuts 2.2.2](https://github.com/BlueBerry2100/serpantinum-keybinds-plugin). Only the managed file is checked, plus active Hyprland bindings via hyprctl. Custom includes and layout-specific aliases may escape detection. A .ambient.bak copy is saved next to the file before changes. Hyprland, Sway and Mango reload through hyprctl, swaymsg or mmsg. Niri runs validation. If automatic setup is unavailable, the panel and widget still work. You can also bind these commands manually.
+Shortcut editing requires Python 3.11+ and the standard writable Serpantinum split configuration for Hyprland (Lua or the legacy JSON loader), Niri, Sway, Mango or Umbriel. The parser is adapted from [Keyboard Shortcuts 2.2.2](https://github.com/BlueBerry2100/serpantinum-keybinds-plugin). Only the managed file is checked, plus active Hyprland bindings via hyprctl. Custom includes and layout-specific aliases may escape detection. A .ambient.bak copy is saved next to the file before changes. Hyprland, Sway and Mango reload through hyprctl, swaymsg or mmsg. Niri runs validation. If shortcut editing is unavailable, the panel and widget still work. You can also bind these commands manually.
 
 | Action | Command |
 | --- | --- |

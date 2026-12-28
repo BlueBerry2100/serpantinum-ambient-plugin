@@ -45,5 +45,6 @@
   "keyTaken": "Пречица је заузета",
   "keyInvalid": "Неисправна пречица",
   "keyError": "Проверите пречице и поново отворите",
-  "keyPermission": "Дозволите exec и compositor"
+  "keyPermission": "Дозволите exec и compositor",
+  "missingPackage": "Недостаје Python пакет {name}"
 }

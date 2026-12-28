@@ -45,5 +45,6 @@
   "keyTaken": "Đã sử dụng",
   "keyInvalid": "Phím tắt không hợp lệ",
   "keyError": "Kiểm tra phím tắt rồi mở lại",
-  "keyPermission": "Cho phép exec và compositor"
+  "keyPermission": "Cho phép exec và compositor",
+  "missingPackage": "Thiếu gói Python {name}"
 }

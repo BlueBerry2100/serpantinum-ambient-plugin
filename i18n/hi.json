@@ -45,5 +45,6 @@
   "keyTaken": "शॉर्टकट उपयोग में है",
   "keyInvalid": "अमान्य शॉर्टकट",
   "keyError": "शॉर्टकट फ़ाइल जाँचकर फिर खोलें",
-  "keyPermission": "exec और compositor की अनुमति दें"
+  "keyPermission": "exec और compositor की अनुमति दें",
+  "missingPackage": "Python पैकेज {name} उपलब्ध नहीं है"
 }

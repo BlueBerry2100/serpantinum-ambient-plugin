@@ -45,5 +45,6 @@
   "keyTaken": "Skrót zajęty",
   "keyInvalid": "Nieprawidłowy skrót",
   "keyError": "Sprawdź skróty i otwórz ponownie",
-  "keyPermission": "Zezwól na exec i compositor"
+  "keyPermission": "Zezwól na exec i compositor",
+  "missingPackage": "Brak pakietu Python {name}"
 }

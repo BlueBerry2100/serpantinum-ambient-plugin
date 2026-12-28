@@ -45,5 +45,6 @@
   "keyTaken": "Prečac se koristi",
   "keyInvalid": "Neispravan prečac",
   "keyError": "Provjerite prečace i ponovno otvorite",
-  "keyPermission": "Dopustite exec i compositor"
+  "keyPermission": "Dopustite exec i compositor",
+  "missingPackage": "Nedostaje Python paket {name}"
 }

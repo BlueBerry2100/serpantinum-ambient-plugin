@@ -45,5 +45,6 @@
   "keyTaken": "শর্টকাটটি ব্যবহৃত হচ্ছে",
   "keyInvalid": "ভুল শর্টকাট",
   "keyError": "শর্টকাট ফাইল দেখে আবার খুলুন",
-  "keyPermission": "exec ও compositor এর অনুমতি দিন"
+  "keyPermission": "exec ও compositor এর অনুমতি দিন",
+  "missingPackage": "Python প্যাকেজ {name} নেই"
 }

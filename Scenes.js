@@ -2,7 +2,6 @@
 
 const names = ["Камин","Костёр","Гроза","Дождь","Снег","Горная река","Птицы","Океан","Лес","Метель","Гора","Ночь","Поезд","Кафе","Разговоры"]
 const ids = ["hearth", "fire", "storm", "rain", "snow", "river", "birds", "ocean", "forest", "blizzard", "mountain", "night", "train", "cafe", "voices"]
-const levels = [50,39,39,82,85,59,82,73,85,21,59,85,7,85,44]
 const aliases = ["fireplace","campfire","thunderstorm","rain","snow","mountain river","birds","ocean","forest","blizzard","mountain","night","train","café","conversation"]
 function named(title) {
     const i = names.indexOf(title)

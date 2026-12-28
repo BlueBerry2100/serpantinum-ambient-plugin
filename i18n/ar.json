@@ -45,5 +45,6 @@
   "keyTaken": "الاختصار مستخدم",
   "keyInvalid": "اختصار غير صالح",
   "keyError": "تحقق من ملف الاختصارات وأعد الفتح",
-  "keyPermission": "اسمح بـ exec و compositor"
+  "keyPermission": "اسمح بـ exec و compositor",
+  "missingPackage": "حزمة Python مفقودة · {name}"
 }

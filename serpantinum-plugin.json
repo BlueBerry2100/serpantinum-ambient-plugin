@@ -2,7 +2,7 @@
   "schema": 1,
   "api": 1,
   "id": "blueberry.ambient",
-  "version": "2.2.0",
+  "version": "2.2.1",
   "permissions": [
     "exec",
     "compositor"

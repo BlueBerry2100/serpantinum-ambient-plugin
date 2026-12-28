@@ -45,5 +45,6 @@
   "keyTaken": "Atajo en uso",
   "keyInvalid": "Atajo no válido",
   "keyError": "Revisa los atajos y abre de nuevo",
-  "keyPermission": "Permite exec y compositor"
+  "keyPermission": "Permite exec y compositor",
+  "missingPackage": "Falta el paquete de Python {name}"
 }

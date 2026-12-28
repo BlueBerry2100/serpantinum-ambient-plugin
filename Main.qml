@@ -78,8 +78,7 @@ PluginMain {
         return index < 0 ? title : plugin.t(Scenes.ids[index], title)
     }
     function channelLevel(key) {
-        const i = key.startsWith("user:") ? Scenes.names.indexOf(key.slice(5).replace(/\.opus$/, "")) : -1
-        return mix[key]?.level ?? (i < 0 ? 55 : Scenes.levels[i])
+        return mix[key]?.level ?? 55
     }
     Connections {
         target: app.plugin
@@ -221,7 +220,11 @@ PluginMain {
                 let m
                 try { m = JSON.parse(line) } catch (_) { return }
                 if (m.ready) { startup.stop(); app.connected = true; app.send() }
-                if (m.missing) { app.dependency = m.missing; app.issue = "error" }
+                if (m.missing) {
+                    const packages = {numpy: "NumPy", gi: "PyGObject"}
+                    app.dependency = packages[m.missing] || m.missing
+                    app.issue = m.pythonPackage ? "missingPackage" : "error"
+                }
                 if (m.route) app.route = m.route
                 if (m.error) {
                     const errors = Object.assign({},app.errors)

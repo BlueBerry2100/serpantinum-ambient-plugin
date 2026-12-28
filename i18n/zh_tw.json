@@ -45,5 +45,6 @@
   "keyTaken": "快速鍵已被使用",
   "keyInvalid": "無效的快速鍵",
   "keyError": "請檢查快速鍵檔案並重新開啟",
-  "keyPermission": "請允許 exec 和 compositor"
+  "keyPermission": "請允許 exec 和 compositor",
+  "missingPackage": "缺少 Python 套件 {name}"
 }

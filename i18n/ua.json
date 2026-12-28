@@ -45,5 +45,6 @@
   "keyTaken": "Поєднання зайняте",
   "keyInvalid": "Хибне поєднання",
   "keyError": "Перевірте файл прив’язок і відкрийте знову",
-  "keyPermission": "Дозвольте exec і compositor"
+  "keyPermission": "Дозвольте exec і compositor",
+  "missingPackage": "Не встановлено пакет Python {name}"
 }

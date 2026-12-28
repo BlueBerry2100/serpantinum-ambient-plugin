@@ -45,5 +45,6 @@
   "keyTaken": "Shortcut in use",
   "keyInvalid": "Invalid shortcut",
   "keyError": "Check the shortcut file and reopen",
-  "keyPermission": "Allow exec and compositor"
+  "keyPermission": "Allow exec and compositor",
+  "missingPackage": "Missing Python package · {name}"
 }

@@ -45,5 +45,6 @@
   "keyTaken": "Déjà attribué",
   "keyInvalid": "Raccourci invalide",
   "keyError": "Vérifiez les raccourcis et rouvrez le panneau",
-  "keyPermission": "Autorisez exec et compositor"
+  "keyPermission": "Autorisez exec et compositor",
+  "missingPackage": "Paquet Python manquant · {name}"
 }

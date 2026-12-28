@@ -45,5 +45,6 @@
   "keyTaken": "Bereits belegt",
   "keyInvalid": "Ungültiges Kürzel",
   "keyError": "Tastendatei prüfen und erneut öffnen",
-  "keyPermission": "exec und compositor erlauben"
+  "keyPermission": "exec und compositor erlauben",
+  "missingPackage": "Python-Paket {name} fehlt"
 }

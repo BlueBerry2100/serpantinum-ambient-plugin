@@ -45,5 +45,6 @@
   "keyTaken": "Kısayol kullanımda",
   "keyInvalid": "Geçersiz kısayol",
   "keyError": "Kısayolları denetleyip yeniden açın",
-  "keyPermission": "exec ve compositor izinlerini verin"
+  "keyPermission": "exec ve compositor izinlerini verin",
+  "missingPackage": "Python paketi eksik · {name}"
 }

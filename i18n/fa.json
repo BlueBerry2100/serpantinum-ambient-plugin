@@ -45,5 +45,6 @@
   "keyTaken": "میانبر در حال استفاده است",
   "keyInvalid": "میانبر نامعتبر",
   "keyError": "فایل میانبرها را بررسی و دوباره باز کنید",
-  "keyPermission": "به exec و compositor مجوز دهید"
+  "keyPermission": "به exec و compositor مجوز دهید",
+  "missingPackage": "بستهٔ پایتون {name} نصب نیست"
 }

@@ -45,5 +45,6 @@
   "keyTaken": "Комбинацията е заета",
   "keyInvalid": "Невалидна комбинация",
   "keyError": "Проверете файла и отворете отново",
-  "keyPermission": "Разрешете exec и compositor"
+  "keyPermission": "Разрешете exec и compositor",
+  "missingPackage": "Липсва пакетът за Python {name}"
 }

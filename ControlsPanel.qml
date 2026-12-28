@@ -1,13 +1,16 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
-import QtQuick.Templates as T
 import qs.sdk
 import "Scenes.js" as Scenes
 
 PluginCard {
     id: panel
+    signal closeRequested()
     required property var context
+    readonly property string problem: !app.issue ? "" : app.issue === "missingPackage"
+        ? tr("missingPackage").replace("{name}", app.dependency)
+        : tr(app.issue) + (app.dependency ? " · " + app.dependency : "")
     property bool compact: false
     readonly property var app: context.main
     readonly property var t: context.theme
@@ -46,49 +49,33 @@ PluginCard {
     function hint(msg) { message = msg; clear.restart() }
     Timer { id: clear; interval: 2800; onTriggered: panel.message = "" }
 
-    // Leave wheel events to the surrounding GridView, including touchpad scrolling.
-    component Level: T.Slider {
-        id: meter
+    // PluginSlider consumes the wheel internally. Intercept only scrolling,
+    // leaving press, drag, keyboard and double-click to the SDK.
+    component Level: PluginSlider {
         required property int amount
-        property color accentColor: panel.t.mauve
+        property bool channel: false
         from: 0
         to: 100
         stepSize: 1
-        snapMode: T.Slider.SnapAlways
+        defaultValue: channel ? 55 : 45
+        showValueBubble: false
         LayoutMirroring.enabled: false
-        wheelEnabled: false
-        focusPolicy: Qt.ClickFocus
-        value: amount
         Layout.fillWidth: true
-        Layout.minimumWidth: panel.s(46)
+        Layout.minimumWidth: panel.s(36)
         Layout.preferredWidth: panel.s(100)
-        implicitHeight: panel.s(22)
-        background: Rectangle {
-            y: (meter.height-height)/2
-            width: meter.width
-            height: panel.s(18)
-            radius: height/2
-            color: panel.t.surface1
-            Rectangle {
-                height: parent.height
-                radius: parent.radius
-                width: meter.handle.x + meter.handle.width/2
-                color: meter.accentColor
-            }
-        }
-        handle: Rectangle {
-            width: panel.s(22)
-            height: width
-            radius: width/2
-            x: meter.visualPosition * (meter.width-width)
-            y: (meter.height-height)/2
-            color: meter.pressed ? meter.accentColor : panel.t.text
-            PluginText {
-                anchors.centerIn: parent
-                text: Math.round(meter.value)
-                font.pixelSize: panel.s(10)
-                font.bold: true
-                color: panel.t.base
+        // The SDK assigns value on movement, so sync external preset changes too.
+        Component.onCompleted: value = amount
+        onAmountChanged: value = amount
+        MouseArea {
+            anchors.fill: parent
+            z: 100
+            acceptedButtons: Qt.NoButton
+            onWheel: wheel => {
+                wheel.accepted = true
+                if (!grid.visible || grid.contentHeight <= grid.height) return
+                const dy = wheel.pixelDelta.y || wheel.angleDelta.y * panel.s(48) / 120
+                grid.cancelFlick()
+                grid.contentY = Math.max(grid.originY, Math.min(grid.originY + grid.contentHeight - grid.height, grid.contentY - dy))
             }
         }
     }
@@ -203,12 +190,17 @@ PluginCard {
                     }
                     PluginText {
                         visible: !panel.compact
-                        text: panel.app.issue ? panel.tr(panel.app.issue) + (panel.app.dependency ? " · " + panel.app.dependency : "") : (panel.tr(panel.app.playing ? "playing" : "paused") + "  ·  " + panel.tr("selected") + " " + panel.app.selected + (panel.app.playing && panel.app.route === "serpantinum_sink" ? "  ·  EQ" : ""))
+                        text: panel.app.issue ? panel.problem : (panel.tr(panel.app.playing ? "playing" : "paused") + "  ·  " + panel.tr("selected") + " " + panel.app.selected + (panel.app.playing && panel.app.route === "serpantinum_sink" ? "  ·  EQ" : ""))
                         font.pixelSize: panel.s(11)
                         color: panel.t.subtext1
                     }
                 }
                 Item { visible: !panel.compact; Layout.fillWidth: true }
+                PluginIconButton {
+                    visible: !panel.compact
+                    icon: "󰅖"
+                    onClicked: panel.closeRequested()
+                }
                 PluginIconButton {
                     visible: panel.compact
                     icon: "󰒓"
@@ -216,10 +208,18 @@ PluginCard {
                 }
             }
         }
+        PluginText {
+            visible: panel.compact && panel.problem !== ""
+            Layout.fillWidth: true
+            text: panel.problem
+            wrapMode: Text.Wrap
+            color: panel.t.text
+            font.pixelSize: panel.s(11)
+        }
         RowLayout {
             spacing: panel.s(9)
             PluginIcon { text: "󰕾"; color: panel.t.mauve; Layout.preferredWidth: panel.s(28) }
-            Level { amount: panel.app.master; onMoved: panel.app.volume(value) }
+            Level { amount: panel.app.master; onMoved: val => panel.app.volume(val) }
             Percent { text: panel.app.master + "%" }
         }
         RowLayout {
@@ -260,10 +260,9 @@ PluginCard {
                     Layout.fillWidth: true
                     maximumLength: 60
                     placeholderText: "Super + Shift + A"
-                    onAccepted: editor.manager.run("set", text)
                     Connections {
                         target: editor.manager
-                        function onRefreshed() { keyField.text = editor.manager.keys }
+                        function onRefreshed() { keyField.text = editor.manager.keys || "Super + Shift + A" }
                     }
                 }
                 PluginButton {
@@ -356,6 +355,7 @@ PluginCard {
                     }
                     Rectangle {
                         anchors { top: parent.top; left: parent.left; margins: panel.s(7) }
+                        visible: !panel.compact || tile.height >= panel.s(94)
                         width: panel.s(panel.compact ? 19 : 26)
                         height: width
                         radius: width/2
@@ -384,9 +384,10 @@ PluginCard {
                         RowLayout {
                             spacing: panel.s(3)
                             Level {
+                                channel: true
                                 amount: tile.level
                                 accentColor: tile.chosen ? tile.tint : panel.t.overlay0
-                                onMoved: panel.app.change(tile.key,tile.chosen,value)
+                                onMoved: val => panel.app.change(tile.key, tile.chosen, val)
                             }
                             Percent { visible: !panel.compact; text: tile.level + "%" }
                         }

@@ -13,7 +13,7 @@ try:
     from gi.repository import GLib, Gio
     from decoder import decoder, stop_child
 except ImportError as exc:
-    print(json.dumps({"missing": exc.name or "PyGObject"}), flush=True)
+    print(json.dumps({"missing": exc.name or "PyGObject", "pythonPackage": True}), flush=True)
     sys.exit(1)
 
 for program in ("pacat", "pactl", "ffmpeg"):

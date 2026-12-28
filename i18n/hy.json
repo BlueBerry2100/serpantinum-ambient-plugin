@@ -45,5 +45,6 @@
   "keyTaken": "Արդեն օգտագործվում է",
   "keyInvalid": "Անվավեր դյուրանցում",
   "keyError": "Ստուգեք ֆայլը և նորից բացեք",
-  "keyPermission": "Թույլատրեք exec և compositor"
+  "keyPermission": "Թույլատրեք exec և compositor",
+  "missingPackage": "Բացակայում է Python-ի {name} փաթեթը"
 }

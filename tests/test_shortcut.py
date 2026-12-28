@@ -11,6 +11,8 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import shortcut as sc
 
+SUGGESTION = "SUPER + SHIFT + A"
+
 
 class ShortcutTests(unittest.TestCase):
     def setUp(self):
@@ -36,15 +38,25 @@ class ShortcutTests(unittest.TestCase):
         }.items():
             with self.subTest(wm=wm):
                 path = self.put(sc.FILES[wm], original)
-                self.assertEqual(sc.manage(wm, "auto"), sc.DEFAULT)
+                self.assertEqual(sc.manage(wm, "set", SUGGESTION), SUGGESTION)
                 with self.assertRaisesRegex(ValueError, "conflict"):
-                    sc.manage(wm, "set", "Mod4+f", sc.DEFAULT)
-                new = sc.manage(wm, "set", "Ctrl+Super+J", sc.DEFAULT)
-                self.assertEqual(sc.manage(wm, "auto"), new)
+                    sc.manage(wm, "set", "Mod4+f", SUGGESTION)
+                new = sc.manage(wm, "set", "Ctrl+Super+J", SUGGESTION)
+                self.assertEqual(sc.manage(wm, "read"), new)
                 with self.assertRaisesRegex(ValueError, "changed"):
-                    sc.manage(wm, "remove", "", sc.DEFAULT)
+                    sc.manage(wm, "remove", "", SUGGESTION)
                 sc.manage(wm, "remove", "", new)
                 self.assertEqual(path.read_text(), original)
+
+    def test_no_automatic_writes(self):
+        original = "bindsym $mod+F exec firefox\n"
+        path = self.put(sc.FILES["sway"], original)
+        self.assertEqual(sc.manage("sway", "read"), "")
+        with self.assertRaises(ValueError):
+            sc.manage("sway", "auto")
+        self.assertEqual(path.read_text(), original)
+        self.assertEqual(list(path.parent.iterdir()), [path])
+        self.run_cmd.assert_not_called()
 
     def test_occupied(self):
         for wm, original in {
@@ -53,7 +65,7 @@ class ShortcutTests(unittest.TestCase):
         }.items():
             path = self.put(sc.FILES[wm], original)
             with self.assertRaisesRegex(ValueError, "conflict"):
-                sc.manage(wm, "auto")
+                sc.manage(wm, "set", SUGGESTION)
             self.assertEqual(path.read_text(), original)
         self.run_cmd.assert_not_called()
 
@@ -64,12 +76,14 @@ class ShortcutTests(unittest.TestCase):
         p = self.put("hypr/keybinds.json", json.dumps(original))
         self.run_cmd.return_value.stdout = b'[{"modmask":65,"key":"a"}]'
         with self.assertRaisesRegex(ValueError, "conflict"):
-            sc.manage("hyprland", "auto")
+            sc.manage("hyprland", "set", SUGGESTION)
         self.assertEqual(p.read_text(), json.dumps(original))
         self.run_cmd.return_value.stdout = b'[{"modmask":64,"key":"a"}]'
-        sc.manage("hyprland", "auto")
-        self.assertEqual(json.loads(p.read_text())["binds"][1]["cmd"], sc.COMMAND)
-        sc.manage("hyprland", "remove", "", sc.DEFAULT)
+        sc.manage("hyprland", "set", SUGGESTION)
+        entry = json.loads(p.read_text())["binds"][1]
+        self.assertEqual(entry["cmd"], sc.COMMAND)
+        self.assertEqual(entry["group"], 1)
+        sc.manage("hyprland", "remove", "", SUGGESTION)
         self.assertEqual(json.loads(p.read_text()), original)
 
     def test_rollback(self):
@@ -77,7 +91,7 @@ class ShortcutTests(unittest.TestCase):
         p = self.put(sc.FILES["sway"], original)
         self.run_cmd.side_effect = subprocess.TimeoutExpired("swaymsg", 8)
         with self.assertRaisesRegex(ValueError, "write"):
-            sc.manage("sway", "auto")
+            sc.manage("sway", "set", SUGGESTION)
         self.assertEqual(p.read_text(), original)
 
 

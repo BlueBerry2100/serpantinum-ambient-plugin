@@ -45,5 +45,6 @@
   "keyTaken": "Сочетание занято",
   "keyInvalid": "Неверное сочетание",
   "keyError": "Проверьте файл привязок и откройте заново",
-  "keyPermission": "Разрешите exec и compositor"
+  "keyPermission": "Разрешите exec и compositor",
+  "missingPackage": "Не установлен пакет Python {name}"
 }

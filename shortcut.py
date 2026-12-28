@@ -9,7 +9,6 @@ import sys
 from bindings import Config, FILES, RELOAD, check, combo, render_key, write
 
 COMMAND = "serpantinum plugin window blueberry.ambient mixer toggle"
-DEFAULT = "SUPER + SHIFT + A"
 
 
 def location(wm):
@@ -84,14 +83,14 @@ def manage(wm, action, requested="", expected=""):
     check(len(matches) <= 1, "conflict")
     index = matches[0] if matches else -2
     current = items[index]["keys"] if matches else ""
-    if action == "read" or (action == "auto" and current):
+    if action == "read":
         return current
-    check(action in ("auto", "set", "remove"))
+    check(action in ("set", "remove"))
     check(current == expected, "changed")
     keys = ""
     item = None
     if action != "remove":
-        keys = combo(DEFAULT if action == "auto" else requested)
+        keys = combo(requested)
         check(" + " in keys and keys.split(" + ")[-1].upper() not in
               ("MOD", "MOD4", "MOD1", "META", "WIN", "CONTROL"), "invalid")
         render_key(wm, keys)
@@ -110,7 +109,7 @@ def manage(wm, action, requested="", expected=""):
         if wm == "hyprland":
             check_live(keys)
         item = dict(items[index]) if matches else dict(name="Ambient", type="exec",
-            cmd=COMMAND, group="Панели оболочки" if legacy else 1)
+            cmd=COMMAND, group=1)
         item["keys"] = keys
     elif not current:
         return ""

@@ -45,5 +45,6 @@
   "keyTaken": "使用中です",
   "keyInvalid": "無効なキーです",
   "keyError": "設定ファイルを確認して再度開いてください",
-  "keyPermission": "exec と compositor を許可してください"
+  "keyPermission": "exec と compositor を許可してください",
+  "missingPackage": "Python パッケージ {name} がありません"
 }

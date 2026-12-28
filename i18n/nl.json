@@ -45,5 +45,6 @@
   "keyTaken": "Al in gebruik",
   "keyInvalid": "Ongeldige sneltoets",
   "keyError": "Controleer sneltoetsen en open opnieuw",
-  "keyPermission": "Sta exec en compositor toe"
+  "keyPermission": "Sta exec en compositor toe",
+  "missingPackage": "Python-pakket {name} ontbreekt"
 }
