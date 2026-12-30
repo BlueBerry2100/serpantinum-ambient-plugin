@@ -1,3 +1,4 @@
+import Quickshell.Io
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
@@ -7,6 +8,7 @@ import "Scenes.js" as Scenes
 PluginCard {
     id: panel
     signal closeRequested()
+    signal catalogRequested()
     required property var context
     readonly property string problem: !app.issue ? "" : app.issue === "missingPackage"
         ? tr("missingPackage").replace("{name}", app.dependency)
@@ -22,14 +24,66 @@ PluginCard {
     readonly property bool hasPresets: app.presets.length > 0
     onHasPresetsChanged: if (!hasPresets) picking = false
 
+    property string group: "/all"
+    property bool creating: false
+    property string pendingGroup: ""
+    readonly property var tabs: {
+        if (compact) return []
+        const items = [{id:"/all", label:tr("all"), icon:""}]
+        if (app.folders.length && app.tracks.count && app.tracks.get(0).group === "")
+            items.push({id:"", label:tr("ungrouped"), icon:"󰉋"})
+        for (const dir of app.folders)
+            items.push({id:dir.name, label:app.groupLabel(dir.name), icon:"󰉋"})
+        items.push({id:"/noise", label:tr("noises"), icon:"󰝚"})
+        return items
+    }
+    onTabsChanged: {
+        if (compact) return
+        if (pendingGroup && tabs.some(t => t.id === pendingGroup)) {
+            group = pendingGroup
+            pendingGroup = ""
+        }
+        if (!tabs.some(t => t.id === group)) group = "/all"
+        Qt.callLater(revealGroup)
+    }
+    onGroupChanged: Qt.callLater(revealGroup)
+    function revealGroup() {
+        const i = tabs.findIndex(t => t.id === group)
+        if (i >= 0) groups.positionViewAtIndex(i, ListView.Contain)
+    }
+    function createGroup(raw) {
+        const name = raw.trim()
+        if (!app.canRun || mkdir.running) return
+        if (!name || name.startsWith(".") || /[\/\x00-\x1f]/.test(name)
+                || app.folders.some(f => f.name === name)) {
+            hint(tr("groupError"))
+            return
+        }
+        pendingGroup = name
+        mkdir.command = ["mkdir", "--", context.dataDir + "/" + name]
+        mkdir.running = true
+    }
+    Process {
+        id: mkdir
+        onExited: code => {
+            if (code !== 0) {
+                panel.pendingGroup = ""
+                panel.hint(panel.tr("groupError"))
+                return
+            }
+            panel.creating = false
+            folderName.text = ""
+        }
+    }
+
     // Keep delegates alive during volume changes, even while a slider is grabbed.
     ListModel { id: selectedTracks }
     readonly property string selectedRows: {
-        if (!compact) return "[]"
+        if (!compact && group === "/all") return "[]"
         const rows = []
         for (let i = 0; i < app.tracks.count; ++i) {
             const track = app.tracks.get(i)
-            if (app.mix[track.key]?.on) rows.push({key:track.key, title:track.title, originalIndex:i})
+            if (compact ? app.mix[track.key]?.on : track.group === group) rows.push({key:track.key, title:track.title, originalIndex:i})
         }
         return JSON.stringify(rows)
     }
@@ -37,10 +91,10 @@ PluginCard {
         const rows = JSON.parse(selectedRows)
         selectedTracks.clear()
         for (const row of rows) selectedTracks.append(row)
-        if (compact) grid.positionViewAtBeginning()
+        grid.positionViewAtBeginning()
     }
     onSelectedRowsChanged: Qt.callLater(refreshSelection)
-    Component.onCompleted: if (compact) Qt.callLater(refreshSelection)
+    Component.onCompleted: Qt.callLater(refreshSelection)
 
     function s(x) { return context.s(x) }
     baseColor: compact ? t.surface0 : t.base
@@ -86,6 +140,8 @@ PluginCard {
         color: panel.t.subtext1
     }
     function styleFor(title, index) {
+        const effect = ["Soft rain", "Slow surf", "Wind in reeds", "Valley breeze"].indexOf(title)
+        if (effect >= 0) return 4 + [3,7,8,10][effect]
         const named = Scenes.named(title)
         if (title === "Белый шум") return 0
         if (title === "Розовый шум") return 1
@@ -98,11 +154,11 @@ PluginCard {
     }
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: panel.s(panel.compact ? 10 : 16)
-        spacing: panel.s(panel.compact ? 6 : 11)
+        anchors.margins: panel.s(panel.compact ? 10 : 12)
+        spacing: panel.s(panel.compact ? 6 : 9)
         Rectangle {
             Layout.fillWidth: true
-            Layout.preferredHeight: panel.s(panel.compact ? 38 : 105)
+            Layout.preferredHeight: panel.s(panel.compact ? 38 : 84)
             radius: panel.t.borderRadius
             color: panel.compact ? "transparent" : panel.t.mantle
             Landscape {
@@ -120,10 +176,10 @@ PluginCard {
                 anchors.rightMargin: panel.s(panel.compact ? 0 : 10)
                 spacing: panel.s(panel.compact ? 4 : 12)
                 PluginIconButton {
-                    size: panel.s(panel.compact ? 32 : 50)
+                    size: panel.s(panel.compact ? 32 : 44)
                     Layout.maximumWidth: size
                     cornerRadius: size/2
-                    iconFontSize: panel.s(panel.compact ? 17 : 25)
+                    iconFontSize: panel.s(panel.compact ? 17 : 22)
                     icon: panel.app.playing ? "󰏤" : "󰐊"
                     accentColor: panel.t.mauve
                     textColor: panel.t.crust
@@ -181,21 +237,25 @@ PluginCard {
                 ColumnLayout {
                     visible: !panel.compact
                     Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
-                    Layout.fillWidth: false
+                    Layout.fillWidth: true
+                    Layout.minimumWidth: 0
                     spacing: panel.s(3)
                     PluginText {
                         text: "Ambient"
                         font.bold: true
-                        font.pixelSize: panel.s(panel.compact ? 16 : 24)
+                        font.pixelSize: panel.s(panel.compact ? 16 : 21)
                     }
                     PluginText {
                         visible: !panel.compact
+                        Layout.fillWidth: true
+                        wrapMode: Text.Wrap
+                        maximumLineCount: 2
+                        elide: Text.ElideRight
                         text: panel.app.issue ? panel.problem : (panel.tr(panel.app.playing ? "playing" : "paused") + "  ·  " + panel.tr("selected") + " " + panel.app.selected + (panel.app.playing && panel.app.route === "serpantinum_sink" ? "  ·  EQ" : ""))
                         font.pixelSize: panel.s(11)
                         color: panel.t.subtext1
                     }
                 }
-                Item { visible: !panel.compact; Layout.fillWidth: true }
                 PluginIconButton {
                     visible: !panel.compact
                     icon: "󰅖"
@@ -226,16 +286,73 @@ PluginCard {
             visible: !panel.compact
             PluginText { text: panel.tr("sounds")+" · " + grid.count; font.bold: true; Layout.fillWidth: true }
             PluginIconButton {
+                icon: "󰇚"
+                Accessible.name: panel.tr("catalog")
+                onClicked: panel.catalogRequested()
+            }
+            PluginIconButton {
                 icon: ""
                 onClicked: {
+                    panel.creating = false
                     panel.editShortcut = !panel.editShortcut
                     if (panel.editShortcut) panel.app.shortcut.run("read")
                 }
             }
             PluginButton {
+                maxTextWidth: Math.min(panel.s(145), panel.width * 0.30)
                 text: panel.tr("folder")
                 icon: "󰉋"
-                onClicked: panel.context.openUrl(String(panel.app.library))
+                onClicked: {
+                    const dir = panel.app.folders.find(f => f.name === panel.group)
+                    panel.context.openUrl(dir ? dir.url : String(panel.app.library))
+                }
+            }
+        }
+        RowLayout {
+            visible: !panel.compact
+            Layout.fillWidth: true
+            spacing: panel.s(6)
+            ListView {
+                id: groups
+                Layout.fillWidth: true
+                Layout.preferredHeight: panel.s(36)
+                orientation: ListView.Horizontal
+                boundsBehavior: Flickable.StopAtBounds
+                clip: true
+                spacing: panel.s(6)
+                model: panel.tabs
+                ScrollBar.horizontal: ScrollBar { policy: ScrollBar.AsNeeded }
+                delegate: PluginButton {
+                    required property var modelData
+                    readonly property bool chosen: panel.group === modelData.id
+                    text: modelData.label
+                    maxTextWidth: panel.s(158)
+                    icon: modelData.icon
+                    accentColor: chosen ? panel.t.mauve : panel.t.surface0
+                    textColor: chosen ? panel.t.base : panel.t.text
+                    onClicked: panel.group = modelData.id
+                }
+            }
+            PluginIconButton {
+                icon: panel.creating ? "󰅖" : "󰐕"
+                enabled: panel.app.canRun
+                onClicked: { panel.creating = !panel.creating; panel.editShortcut = false }
+            }
+        }
+        RowLayout {
+            visible: !panel.compact && panel.creating
+            enabled: !mkdir.running
+            PluginInput {
+                id: folderName
+                Layout.fillWidth: true
+                placeholderText: panel.tr("newGroup")
+                maximumLength: 80
+                onAccepted: panel.createGroup(text)
+            }
+            PluginButton {
+                text: panel.tr("save")
+                enabled: folderName.text.trim() !== ""
+                onClicked: panel.createGroup(folderName.text)
             }
         }
         ColumnLayout {
@@ -309,14 +426,26 @@ PluginCard {
         }
         GridView {
             id: grid
+            PluginButton {
+                anchors.centerIn: parent
+                visible: !panel.compact && !grid.count && panel.group !== "/all"
+                icon: "󰉋"
+                text: panel.tr("folder")
+                onClicked: {
+                    const dir = panel.app.folders.find(f => f.name === panel.group)
+                    panel.context.openUrl(dir ? dir.url : String(panel.app.library))
+                }
+            }
             visible: !panel.compact || (!panel.picking && selectedTracks.count > 0)
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true
             boundsBehavior: Flickable.StopAtBounds
-            cellWidth: width / (panel.compact ? Math.max(1, Math.min(count, 3)) : 3)
-            cellHeight: panel.compact || count <= 3 || height < panel.s(290) ? height : height / 2
-            model: panel.compact ? selectedTracks : panel.app.tracks
+            readonly property int columns: panel.compact ? Math.max(1, Math.min(count, 3))
+                : width < panel.s(375) ? 2 : 3
+            cellWidth: width / columns
+            cellHeight: panel.compact ? height : Math.min(panel.s(158), height / (height >= panel.s(244) ? 2 : 1))
+            model: panel.compact || panel.group !== "/all" ? selectedTracks : panel.app.tracks
             ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
             delegate: Item {
                 id: tile
@@ -325,7 +454,7 @@ PluginCard {
                 required property int index
                 readonly property bool chosen: !!panel.app.mix[key]?.on
                 readonly property int level: panel.app.channelLevel(key)
-                readonly property int style: panel.styleFor(title, panel.compact ? selectedTracks.get(index)?.originalIndex ?? index : index)
+                readonly property int style: panel.styleFor(title, panel.compact || panel.group !== "/all" ? selectedTracks.get(index)?.originalIndex ?? index : index)
                 readonly property color baseTint: [panel.t.sapphire,panel.t.pink,panel.t.green,panel.t.peach,
                     panel.t.peach,panel.t.yellow,panel.t.mauve,panel.t.blue,panel.t.text,
                     panel.t.teal,panel.t.yellow,panel.t.sapphire,panel.t.green,panel.t.blue,
@@ -347,7 +476,7 @@ PluginCard {
                     Behavior on color { ColorAnimation { duration: 160 } }
                     Landscape {
                         anchors { top: parent.top; left: parent.left; right: parent.right; margins: 1 }
-                        height: Math.max(0,parent.height-panel.s(panel.compact ? 58 : 70))
+                        height: Math.max(0,parent.height-panel.s(panel.compact ? 58 : 60))
                         kind: tile.style
                         ground: parent.color
                         ink: tile.chosen || tap.containsMouse ? tile.tint : Qt.alpha(tile.tint,0.72)
@@ -356,7 +485,7 @@ PluginCard {
                     Rectangle {
                         anchors { top: parent.top; left: parent.left; margins: panel.s(7) }
                         visible: !panel.compact || tile.height >= panel.s(94)
-                        width: panel.s(panel.compact ? 19 : 26)
+                        width: panel.s(panel.compact ? 19 : 22)
                         height: width
                         radius: width/2
                         color: tile.chosen ? tile.tint : panel.t.surface0
@@ -368,14 +497,14 @@ PluginCard {
                         }
                     }
                     ColumnLayout {
-                        anchors { bottom: parent.bottom; left: parent.left; right: parent.right; margins: panel.s(panel.compact ? 7 : 12) }
-                        spacing: panel.s(panel.compact ? 5 : 10)
+                        anchors { bottom: parent.bottom; left: parent.left; right: parent.right; margins: panel.s(panel.compact ? 7 : 9) }
+                        spacing: panel.s(panel.compact ? 5 : 7)
                         RowLayout {
                             PluginText {
                                 Layout.fillWidth: true
                                 font.pixelSize: panel.s(panel.compact ? 10 : 12)
                                 font.bold: tile.chosen
-                                text: panel.app.errors[tile.key] ? panel.tr("error") : panel.app.trackName(tile.key, tile.title)
+                                text: panel.app.errors[tile.key] ? panel.tr("error") : panel.app.trackName(tile.key, tile.title, panel.compact || panel.group === "/all")
                                 textFormat: Text.PlainText
                                 elide: Text.ElideRight
                                 color: tile.chosen ? panel.t.text : panel.t.subtext1
@@ -395,7 +524,7 @@ PluginCard {
                     MouseArea {
                         id: tap
                         anchors.fill: parent
-                        anchors.bottomMargin: panel.s(panel.compact ? 34 : 41)
+                        anchors.bottomMargin: panel.s(panel.compact ? 34 : 37)
                         cursorShape: Qt.PointingHandCursor
                         hoverEnabled: true
                         onClicked: panel.app.toggleChannel(tile.key)

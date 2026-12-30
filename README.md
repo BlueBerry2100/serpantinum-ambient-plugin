@@ -30,6 +30,20 @@ serpantinum plugin enable blueberry.ambient
 
 Add **Ambient** in the bar settings and in the desktop widget editor. Click the wave icon to open the mixer. Middle-click toggles playback and scrolling over the icon adjusts master volume. Click × or press Esc while the mixer has focus to close it without stopping playback.
 
+## Optional sound library
+
+Click the download arrow beside the keyboard in the mixer. The bundled catalog works offline. Download a track, click the size beside a group, or use **Download all**. The four synthesized loops in [Water and Wind](https://github.com/BlueBerry2100/serpantinum-ambient-sounds/releases/tag/v1.0.0) take about 4.6 MiB together. The refresh button checks for new releases. You can cancel a transfer and keep completed files.
+
+Only refresh and download use **network**. The local Python helper requires **exec**. Requests go to GitHub, its raw content host and release asset servers. GitHub receives the requested URL and standard connection metadata. No file list or presets are sent. Playback needs no connection. Files are checked against the catalog size and SHA-256 before installation. The catalog and download records live in hidden JSON files inside the library. Press the trash button twice to remove a download. Ambient skips conflicting personal files and protects edited downloads.
+
+## Sound groups
+
+Click **+** beside the tabs, enter a group name and click **Save**. Ambient uses `mkdir` to create a folder. **Sound folder** opens the selected group. Select **All** to open the library root and manage groups with a file manager. Each direct subfolder is a group. Deeper folders are ignored.
+
+Switching tabs keeps the mix playing. Presets and the widget span all groups. The built-in loops appear last in **All** and on the **Noise** tab.
+
+Moving a uniquely named recording from the library root into a group updates existing presets. Presets use relative paths. After renaming a file or group or moving files between groups, select the affected sounds again and update the preset.
+
 ## Mix and save
 
 1. Select a landscape to start its sound. Click it again to remove the channel. Drag the sliders to set the balance.
@@ -58,10 +72,10 @@ After first playback, the player is available over MPRIS as Ambient. All channel
 
 ## Permissions and privacy
 
-**compositor** identifies the session. **exec** runs the shortcut helper, compositor tools and player. Quickshell starts the bundled Python player when playback is requested. The player runs pactl to list sinks, pacat to send PCM audio and FFmpeg for files outside the native decoder path. It reads local file URLs only. No account, telemetry, network downloads or background service are required.
+**compositor** identifies the session. **exec** runs the shortcut helper, compositor tools and player. Quickshell starts the bundled Python player when playback is requested. The player runs pactl to list sinks, pacat to send PCM audio and FFmpeg for files outside the native decoder path. It reads local file URLs only. Local use requires no account, internet connection or background service.
 
 The default library directory is `~/.local/share/serpantinum/plugin-data/blueberry.ambient/`. The plugin stores mix settings and presets through the Serpantinum settings API. Local MPRIS clients can see the selected sound names, which may include filenames. Disable Ambient to end the player. To disconnect a local checkout, run `serpantinum plugin unlink blueberry.ambient`. Avoid purging plugin data if you want to keep your library.
 
 ## Verification and license
 
-Run `python3 -B tests/check.py` from the repository root to verify the translation catalogs and included loops without playing audio. The project is distributed under [AGPL-3.0-or-later](LICENSE). The bundled noise files were generated with the FFmpeg anoisesrc filter. No third-party field recordings are distributed.
+Run `python3 -B -m unittest discover -s tests` for offline catalog and shortcut tests. Run `python3 -B tests/check.py` from the repository root to verify the translation catalogs and included loops without playing audio. The project is distributed under [AGPL-3.0-or-later](LICENSE). The bundled noise files were generated with the FFmpeg anoisesrc filter. No third-party field recordings are distributed.

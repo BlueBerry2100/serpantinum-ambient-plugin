@@ -6,6 +6,8 @@ import "Scenes.js" as Scenes
 
 PluginMain {
     id: app
+    readonly property alias catalog: downloads
+    CatalogManager { id: downloads; app: app }
     readonly property alias shortcut: shortcutManager
     ShortcutManager { id: shortcutManager; app: app }
     readonly property url library: plugin ? "file://" + plugin.dataDir + "/" : ""
@@ -48,6 +50,7 @@ PluginMain {
         mix = saved.mix || {}
         presets = plugin.setting("presets", [])
         presetName = saved.presetName || ""
+        if (!sounds.count) for (const noise of builtinRows()) sounds.append(noise)
         ready = true
         refresh()
     }
@@ -72,10 +75,21 @@ PluginMain {
         if (!selected) playing = false
         saveTimer.restart()
     }
-    function trackName(key, title) {
+    property var duplicates: ({})
+    readonly property var packLabels: ({
+        "user:Water/Soft rain.opus":"softRain", "user:Water/Slow surf.opus":"slowSurf",
+        "user:Wind/Wind in reeds.opus":"reeds", "user:Wind/Valley breeze.opus":"breeze"
+    })
+    function groupLabel(name) {
+        return name === "Water" ? plugin.t("water") : name === "Wind" ? plugin.t("wind") : name
+    }
+    function trackName(key, title, qualify = true) {
         if (!key.startsWith("user:")) return plugin.t(key, title)
         const index = Scenes.named(title)
-        return index < 0 ? title : plugin.t(Scenes.ids[index], title)
+        const label = packLabels[key] ? plugin.t(packLabels[key], title)
+            : index < 0 ? title : plugin.t(Scenes.ids[index], title)
+        const slash = key.indexOf("/")
+        return qualify && slash > 0 && duplicates[key] ? label + " · " + groupLabel(key.slice(5, slash)) : label
     }
     function channelLevel(key) {
         return mix[key]?.level ?? 55
@@ -115,35 +129,124 @@ PluginMain {
     }
 
     ListModel { id: sounds }
-    FolderListModel {
-        id: files
-        folder: app.library
+    property var folders: []
+    readonly property var filters: ["*.mp3","*.wav","*.flac","*.ogg","*.opus","*.aac","*.m4a"]
+    component Directory: FolderListModel {
         showDirs: false
         showDotAndDotDot: false
         caseSensitive: false
-        nameFilters: ["*.mp3","*.wav","*.flac","*.ogg","*.opus","*.aac","*.m4a"]
+        nameFilters: app.filters
         onCountChanged: scan.restart()
         onStatusChanged: scan.restart()
         onDataChanged: scan.restart()
     }
-    Timer { id: scan; interval: 250; onTriggered: app.refresh() }
-    function refresh() {
-        if (!ready) return
-        const rows = []
-        for (let i=0; i<files.count; ++i) {
-            const file = files.get(i,"fileName")
-            rows.push({key:"user:"+file, title:file.replace(/\.[^.]+$/, ""), url:String(files.get(i,"fileUrl"))})
+    Directory {
+        id: files
+        folder: app.library
+        showDirs: true
+    }
+    Instantiator {
+        id: watchers
+        model: app.folders
+        delegate: Directory {
+            required property var modelData
+            folder: modelData.url
         }
-        rows.push(
-            {key:"white", title:"Белый шум", url:plugin.dir+"noise/white.opus"},
-            {key:"pink", title:"Розовый шум", url:plugin.dir+"noise/pink.opus"},
-            {key:"brown", title:"Коричневый шум", url:plugin.dir+"noise/brown.opus"}
-        )
-        // Preserve running players when another recording is added.
+        onObjectAdded: scan.restart()
+    }
+    Timer { id: scan; interval: 250; onTriggered: app.refresh() }
+
+    function appendFiles(rows, source, group) {
+        for (let i = 0; i < source.count; ++i) {
+            if (source.get(i, "fileIsDir")) continue
+            const file = source.get(i, "fileName")
+            const path = group ? group + "/" + file : file
+            rows.push({key:"user:" + path, group, title:file.replace(/\.[^.]+$/, ""),
+                       url:String(source.get(i, "fileUrl"))})
+        }
+    }
+
+    // Follow an unambiguous move from the old flat library into a folder.
+    // Never merge two tracks just because they share a filename.
+    function migrateFlatKeys(rows) {
+        const paths = new Map()
+        for (const row of rows) {
+            const flat = "user:" + row.key.slice(5).split("/").pop()
+            paths.set(flat, paths.has(flat) ? "" : row.key)
+        }
+        function migrate(source) {
+            let result = source
+            for (const key of Object.keys(source)) {
+                const dest = paths.get(key)
+                if (!dest || dest === key || source[dest]) continue
+                if (result === source) result = Object.assign({}, source)
+                result[dest] = source[key]
+                delete result[key]
+            }
+            return result
+        }
+        const updated = migrate(mix)
+        if (mix !== updated) { mix = updated; saveTimer.restart() }
+        const next = presets.map(p => {
+            const changed = migrate(p.mix)
+            return changed === p.mix ? p : Object.assign({}, p, {mix:changed})
+        })
+        if (next.some((p,i) => p !== presets[i])) {
+            presets = next
+            plugin.setSetting("presets", presets)
+        }
+    }
+    function builtinRows() {
+        return [
+            {key:"white", group:"/noise", title:"Белый шум", url:plugin.dir+"noise/white.opus"},
+            {key:"pink", group:"/noise", title:"Розовый шум", url:plugin.dir+"noise/pink.opus"},
+            {key:"brown", group:"/noise", title:"Коричневый шум", url:plugin.dir+"noise/brown.opus"}
+        ]
+    }
+    function refresh() {
+        if (!ready || files.status !== FolderListModel.Ready) return
+        const dirs = []
+        for (let i = 0; i < files.count; ++i) {
+            if (files.get(i, "fileIsDir"))
+                dirs.push({name:files.get(i,"fileName"), url:String(files.get(i,"fileUrl"))})
+        }
+        if (JSON.stringify(dirs) !== JSON.stringify(folders)) {
+            folders = dirs
+            scan.restart()
+            return
+        }
+        const rows = []
+        appendFiles(rows, files, "")
+        for (let i = 0; i < folders.length; ++i) {
+            const child = watchers.objectAt(i)
+            if (!child || child.status !== FolderListModel.Ready) return
+            appendFiles(rows, child, folders[i].name)
+        }
+        const titles = new Map()
+        const repeated = {}
+        for (const row of rows) {
+            const id = row.title.toLowerCase()
+            if (titles.has(id)) {
+                repeated[titles.get(id)] = true
+                repeated[row.key] = true
+            }
+            titles.set(id, row.key)
+        }
+        duplicates = repeated
+        migrateFlatKeys(rows)
+        rows.push(...builtinRows())
+        const keys = new Set(rows.map(r => r.key))
         for (let i=sounds.count-1; i>=0; --i)
-            if (!rows.some(r => r.key === sounds.get(i).key)) sounds.remove(i)
+            if (!keys.has(sounds.get(i).key)) sounds.remove(i)
         rows.forEach((r,i) => {
-            if (i >= sounds.count || sounds.get(i).key !== r.key) sounds.insert(i,r)
+            if (i < sounds.count && sounds.get(i).key === r.key) return
+            for (let j=i+1; j<sounds.count; ++j) {
+                if (sounds.get(j).key === r.key) {
+                    sounds.move(j, i, 1)
+                    return
+                }
+            }
+            sounds.insert(i,r)
         })
         if (!selected) playing = false
         sync.restart()
@@ -263,7 +366,7 @@ PluginMain {
         function status(): string {
             return JSON.stringify({playing:app.playing, selected:app.selected, master:app.master,
                 route:app.route, connected:app.connected, error:app.issue, errors:app.errors,
-                tracks:sounds.count, presets:app.presets.length})
+                tracks:sounds.count, groups:folders.length, presets:app.presets.length})
         }
     }
 }

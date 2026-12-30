@@ -2,10 +2,22 @@
   "schema": 1,
   "api": 1,
   "id": "blueberry.ambient",
-  "version": "2.2.1",
+  "version": "2.4.0",
   "permissions": [
     "exec",
-    "compositor"
+    "compositor",
+    "network"
+  ],
+  "programs": [
+    "python3",
+    "pacat",
+    "pactl",
+    "ffmpeg",
+    "mkdir",
+    {"name": "hyprctl", "optional": true},
+    {"name": "swaymsg", "optional": true},
+    {"name": "niri", "optional": true},
+    {"name": "mmsg", "optional": true}
   ],
   "name": "Ambient",
   "authors": [
